@@ -1,11 +1,11 @@
-%% Figure 3 — plotting script (NO functions; keep subplot style)
+%% Figure 3. Regional sea level trends
 clc; clear; close all
 
-%% ===== USER =====
+%% Input and output files
 pngName = 'Figure3_LinearTrend_GS1200_v2.png';
-matName = 'Figure3_LinearTrend_GS1200_v1_3.mat';   % saved loads
+matName = 'Figure3_LinearTrend_GS1200_v1_3.mat';
 
-%% ===== Load ready-to-plot variables =====
+%% Load ready-to-plot variables
 S = load(matName);
 
 lon_grid   = S.lon_grid;   lat_grid = S.lat_grid;
@@ -19,33 +19,32 @@ T2 = S.UniformGrid1x1_Argo_Ens_05_22_Trend;            ID2 = S.IDnansig02; % SSL
 T3 = S.UniformGrid1x1_AltimArgo_Ens_05_22_Trend;       ID3 = S.IDnansig04; % SLA-SSLA
 T4 = S.UniformGrid1x1_GRACE_05_22_Trend;               ID4 = S.IDnansig03; % MASSa
 
-%% ===== Colormap (keep your minor change) =====
+%% Color scale
 mycolormap = customcolormap(linspace(0,1,11), ...
     {'#860454','#c51b7c','#dc75ab','#f0b7da','#ffdeef', ...
      '#f8f7f7','#e5f4d9','#b9e084','#7fbc42','#4d921e','#276418'});
-%%
-% indian=[0.2 0.6 0.4]; so=[0.3 0.7 1]; pacific=[0.2 0.5 0.8]; alantic=[1 0.6 0.1];
+
 level = 256; n = ceil(level/2);
 cmap2 = [linspace(1, 1, n); linspace(1, 0, n); linspace(1, 0, n)]';
 cmap1 = [linspace(0, 1, n); linspace(0, 1, n); linspace(1, 1, n)]';
 cmap = [cmap1; cmap2(2:end, :)];
 mycolormap = cmap;
-%% ===== Style knobs (Dr. Liang) =====
+%% Labels and markers
 labelFS    = 18;
 subLabelFS = 16;
 
 % Nonsignificant dots
-nsSize = 0.10;   % was 0.05
+nsSize = 0.10;
 
-% Stations: easier to see + optional face alpha using scatter (see below)
+% Station markers
 triMS = 9;  triLW = 1.2;  triEdge = 'k';  triFace = 'none';  triFaceAlpha = 0.350;
 diaMS = 9;  diaLW = 1.2;  diaEdge = 'k';  diaFace = 'none';  diaFaceAlpha = 0.350;
 veeMS = 9;  veeLW = 1.2;  veeEdge = 'k';  veeFace = 'none';  veeFaceAlpha = 0.350;
 
-%% ===== Figure =====
+%% Figure
 figure('Units','inches','Position',[1,0,12,10],'Color','w');
 
-%% ---------- (a) SLA ----------
+%% (a) SLA
 subp11 = subplot(2,2,1);
 m_proj('lambert','lon',[260 360],'lat',[0 70]); hold on
 m_pcolor(xx,yy,T1); shading flat
@@ -54,7 +53,7 @@ m_coast('patch',[.7 .7 .7],'edgecolor','none');
 m_grid('tickdir','off','linewi',2,'fontsize',fontsize,'fontweight','bold','xticks',[]);
 colormap(mycolormap); caxis([-caxisLim caxisLim]);
 
-% Panel label at TOP-LEFT (like Nature)
+% Panel letter
 text(0.01,1.09,'a','Units','normalized','FontWeight','bold','FontSize',18, ...
     'HorizontalAlignment','left','VerticalAlignment','top');
 
@@ -86,7 +85,7 @@ h.MarkerFaceAlpha = triFaceAlpha;
 h = scatter(xp,yp,triMS^2,'^','MarkerEdgeColor',triEdge,'MarkerFaceColor',triFace,'LineWidth',triLW);
 h.MarkerFaceAlpha = triFaceAlpha;
 
-%% ---------- (b) SSLA ----------
+%% (b) SSLA
 subp12 = subplot(3,2,2);
 m_proj('lambert','lon',[260 360],'lat',[0 70]); hold on
 m_pcolor(xx,yy,T2); shading flat
@@ -113,7 +112,7 @@ h = scatter(xp,yp,triMS^2,'^','MarkerEdgeColor',triEdge,'MarkerFaceColor',triFac
 [xp,yp] = m_ll2xy(STA.RAPIDmarw(1),STA.RAPIDmarw(2));
 h = scatter(xp,yp,triMS^2,'^','MarkerEdgeColor',triEdge,'MarkerFaceColor',triFace,'LineWidth',triLW); h.MarkerFaceAlpha = triFaceAlpha;
 
-%% ---------- (c) SLA-SSLA ----------
+%% (c) SLA-SSLA
 subp21 = subplot(2,2,3);
 m_proj('lambert','lon',[260 360],'lat',[0 70]); hold on
 m_pcolor(xx,yy,T3); shading flat
@@ -124,7 +123,7 @@ colormap(mycolormap); caxis([-caxisLim caxisLim]);
 
 text(0.01,1.09,'c','Units','normalized','FontWeight','bold','FontSize',18, ...
     'HorizontalAlignment','left','VerticalAlignment','top');
-title('Total minus Upper-Ocean Steirc Sea Level Trend', 'FontWeight','normal','FontSize',subLabelFS);
+title('Total minus Upper-Ocean Steric Sea Level Trend', 'FontWeight','normal','FontSize',subLabelFS);
 
 % Stations (repeat)
 [xp,yp] = m_ll2xy(STA.BATS(1),STA.BATS(2));
@@ -140,7 +139,7 @@ h = scatter(xp,yp,triMS^2,'^','MarkerEdgeColor',triEdge,'MarkerFaceColor',triFac
 [xp,yp] = m_ll2xy(STA.RAPIDmarw(1),STA.RAPIDmarw(2));
 h = scatter(xp,yp,triMS^2,'^','MarkerEdgeColor',triEdge,'MarkerFaceColor',triFace,'LineWidth',triLW); h.MarkerFaceAlpha = triFaceAlpha;
 
-%% ---------- (d) MASSa ----------
+%% (d) MASSa
 subp22 = subplot(2,2,4);
 m_proj('lambert','lon',[260 360],'lat',[0 70]); hold on
 m_pcolor(xx,yy,T4); shading flat
@@ -167,7 +166,7 @@ h = scatter(xp,yp,triMS^2,'^','MarkerEdgeColor',triEdge,'MarkerFaceColor',triFac
 [xp,yp] = m_ll2xy(STA.RAPIDmarw(1),STA.RAPIDmarw(2));
 h = scatter(xp,yp,triMS^2,'^','MarkerEdgeColor',triEdge,'MarkerFaceColor',triFace,'LineWidth',triLW); h.MarkerFaceAlpha = triFaceAlpha;
 
-%% ===== Global colorbar: shorter + thicker =====
+%% Global colorbar: shorter + thicker
 hcb = colorbar('SouthOutside');
 set(hcb,'Units','normalized');
 hcb.Position = [0.15 0.03 0.70 0.0250];
@@ -179,13 +178,12 @@ hcb.Label.Rotation   = 0;
 hcb.Label.Units      = 'normalized';
 hcb.Label.Position   = [0.5 2.5 0];
 
-%% ===== Match your manual subplot positioning =====
+%% Panel positions
 set(subp11,'position',[0.035 0.545 0.46 0.42])
 set(subp12,'position',[0.535 0.545 0.46 0.42])
 set(subp21,'position',[0.035 0.080 0.46 0.42])
 set(subp22,'position',[0.535 0.080 0.46 0.42])
 
-%% ===== Export =====
-set(gcf,'Renderer','painters');   % makes markers robust
+%% Export
+set(gcf,'Renderer','painters');   % Marker rendering
 exportgraphics(gcf,pngName,'Resolution',900);
-

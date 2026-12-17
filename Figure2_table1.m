@@ -1,12 +1,10 @@
+%% Table 1. Site statistics
+% Raw and detrended correlations between the ensemble residual and observed DSSLa.
+% Time and steric sea level variables are read from each site file.
+
 clc; clear; close all;
 
-%% ============================================================
-%  Table 1 update:
-%  raw and detrended correlation between ensemble residual and observed DSSLa
-%  Robust version: automatically reads time/SSLa variables from each site file
-%% ============================================================
-
-%% --- Load common files ---
+%% Load common files
 load('Figure2_3x3_7Locations_Components_20250219.mat')
 load('ResidualTrendsWithErrors_20250219.mat')
 load('DeepStericSeaLevel_Trends_Error.mat','Trend_DSSL','Error_DSSL')
@@ -18,7 +16,7 @@ TREND(:,2) = Trend_DSSL;
 ERROR(:,1) = Errors_R_E;
 ERROR(:,2) = Error_DSSL;
 
-%% --- Site info ---
+%% Site info
 locNames = {'BATS','HOT','RAPIDwest','RAPIDmarwest','RAPIDeast','MOVE1','MOVE3'};
 
 siteFiles = { ...
@@ -32,7 +30,7 @@ siteFiles = { ...
 
 nLoc = numel(locNames);
 
-%% --- Preallocate ---
+%% Preallocate
 Std_Ens      = nan(nLoc,1);
 Std_Obs      = nan(nLoc,1);
 
@@ -44,9 +42,8 @@ P_detr       = nan(nLoc,1);
 
 Npoints      = nan(nLoc,1);
 
-%% ============================================================
 %  Main loop
-%% ============================================================
+
 for i = 1:nLoc
 
     % ---------- residual series ----------
@@ -133,13 +130,14 @@ for i = 1:nLoc
     P_detr(i) = Pmat_dt(1,2);
 end
 
-%% --- trends from existing files ---
+%% Input trends and interval widths
+% The source files determine the confidence levels of the imported intervals.
 trendEns   = TREND(1:7,1);
 trendObs   = TREND(1:7,2);
 CI_Ens_95  = ERROR(1:7,1);
 CI_Obs_95  = ERROR(1:7,2);
 
-%% --- significance stars ---
+%% significance stars
 sig_raw  = cell(nLoc,1);
 sig_detr = cell(nLoc,1);
 
@@ -148,7 +146,7 @@ for i = 1:nLoc
     sig_detr{i} = p_to_stars(P_detr(i));
 end
 
-%% --- numeric table ---
+%% numeric table
 StatsTable = table( ...
     locNames', ...
     Std_Ens, ...
@@ -170,7 +168,7 @@ StatsTable = table( ...
 
 disp(StatsTable)
 
-%% --- manuscript-style strings ---
+%% Format the site statistics
 TrendRes_str = strings(nLoc,1);
 TrendObs_str = strings(nLoc,1);
 Rraw_str     = strings(nLoc,1);
@@ -217,7 +215,6 @@ disp(Table_for_Manuscript)
 % writetable(StatsTable, 'Table1_stats_with_detrended_correlation_numeric.csv');
 % writetable(Table_for_Manuscript, 'Table1_stats_with_detrended_correlation_manuscript.csv');
 
-%% ============================================================
 function stars = p_to_stars(p)
     if isnan(p)
         stars = '';

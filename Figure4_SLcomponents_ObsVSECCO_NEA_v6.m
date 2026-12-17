@@ -1,11 +1,11 @@
-%% Figure 4 — NEA sea level & components (Obs vs ECCO) + global-mean component backgrounds
+%% Figure 4. Northeast Atlantic sea level components from observations and ECCO
 clc; clear; close all
 
-%% ===== Load regional time series =====
+%% Load regional time series
 load('Obs_SSH_NEA.mat')     % provides SSH_NEA_Obs
 load('ECCO_SSH_NEA.mat')    % provides SSH_NEA_ECCO
 
-%% ===== Load global-mean component series (from your Fig1e products) =====
+%% Global mean time series for the backgrounds in Fig. 4
 % (a) Global mean total sea level (GMSL; mm; datetime)
 GMSL = load('Z_Mergerd_global_GMSL_MergedDMNRT_GIAcorrected.mat', ...
             'global_mean_sla_seasonalREMOVED_GIAcorrected','time_merged');
@@ -23,23 +23,21 @@ MASS = load('JPL_GlobalOceanMean_AllOceans_monthlyFull_CI95yearwise_STRICTgaps.m
 t_mass = MASS.JPL_tdt(:);
 y_mass = MASS.JPL_gm_ocean_anom_climRemoved(:) * 10;             % cm -> mm
 
-% (c) Global mean deep steric (>2000 m):
-% If you have a monthly time series, load it here instead.
-% For now: use a PJ10-style long-term trend line (still OK as "background context").
+% Optional deep steric reference line. The overlay is disabled in panel c.
 t_deep = (datetime(2005,1,1):calmonths(1):datetime(2016,12,1))';
-trend_deep_mm_per_yr = 0.11;         % << edit if needed
+trend_deep_mm_per_yr = 0.11;         % Reference trend (mm/year)
 tdec = datetime2tdec(t_deep);
 tdec0 = 2010;
 y_deep = 0 + trend_deep_mm_per_yr*(tdec - tdec0);  % mm (reference arbitrary)
 
-%% ===== USER KNOBS: vertical shift of GLOBAL backgrounds (mm) =====
-% global series are anomalies already; use these only for visual separation if desired
+%% Vertical offsets for the global series (mm)
+% These offsets affect only the background curves.
 SHIFT.bgA = 0;   % panel (a): GMSL background
 SHIFT.bgB = 0;   % panel (b): global 0–2000 m steric background
 SHIFT.bgC = 0;   % panel (c): global deep background
 SHIFT.bgD = 0;   % panel (d): global mass background
 
-%% ===== Style =====
+%% Style
 colors = [
     0, 0, 1;                 % Blue
     0.8500, 0.3250, 0.0980;  % Orange
@@ -53,20 +51,17 @@ colors = [
 bgCol = [0.55 0.55 0.55];    % background global mean line
 bgLW  = 7.3;
 
-% Panel (d) colours separated (Dr. Liang comment)
+% Panel d colors
 col_obp    = [0.80 0.00 0.00];   % red
-%col_resid  = [0.45 0.00 0.70];   % deep purple (NOT green)
-% --- Panel (d): color for "Observation total - Upper-Ocean Steric" ---
-col_resid = [102 159 90]/255;   % ~ #669F5A (your screenshot green)
+col_resid = [102 159 90]/255;   % Residual
 
 col_purple = [0.4940 0.1840 0.5560];
 
-%% ===== Figure =====
+%% Figure
 figure('Units','inches','Position',[1 0 12 12]);
 
-%% --------------------------------------------------
 % 0. Define time windows and indices (regional series are in decimal years)
-% --------------------------------------------------
+
 tObs   = SSH_NEA_Obs.time(:);
 tECCO  = SSH_NEA_ECCO.time(:);
 tRAPID = SSH_NEA_Obs.RAPIDtime(:);
@@ -76,7 +71,7 @@ tmax = 2016;
 
 idxObs  = tObs >= tmin & tObs <= tmax;
 
-% ECCO subset you trust
+% ECCO months used in the regional comparison
 idxECCO_sub = 145:288;
 tECCO_sub   = tECCO(idxECCO_sub);
 
@@ -87,10 +82,8 @@ tRAPID_dt    = toDT(tRAPID);
 
 xlim_dt = [datetime(tmin,1,1) datetime(tmax,12,31)];
 
-%% --------------------------------------------------
 % 1. Build anomalies (remove study-period mean) and smooth
 % All units converted to mm
-% --------------------------------------------------
 
 % ----- TOTAL -----
 tot_obs    = SSH_NEA_Obs.total * 1000;
@@ -129,7 +122,7 @@ ssl2k_ecco    = ssl2k_ecco - mean(ssl2k_ecco, 'omitnan');
 ssl2k_ecco_sm = movmean(ssl2k_ecco, 12);
 
 % ----- OBP -----
-obp_interp    = SSH_NEA_Obs.obp_interp * 10;  % your scaling
+obp_interp    = SSH_NEA_Obs.obp_interp * 10;  % Scale the interpolated bottom pressure series to mm
 obp_interp    = obp_interp - mean(obp_interp(idxObs), 'omitnan');
 obp_interp_sm = movmean(obp_interp, 12);
 
@@ -159,9 +152,8 @@ Diff.ssl2k6k = dss_rapid_sm(1:144)'    - ssl2k6k_ecco_sm;
 
 Diff.OBS_TOTALssl2k = tot_obs_sm(1:144) - ssl2k_ens_obs_sm(1:144);
 
-%% --------------------------------------------------
 % Correlation & RMSD
-% --------------------------------------------------
+
 [x_tot,y_tot]             = makePair(tot_obs_sm(1:144),        tot_ecco_sm);
 [x_ssl2k,y_ssl2k]         = makePair(ssl2k_ens_obs_sm(1:144),  ssl2k_ecco_sm);
 [x_obp,y_obp]             = makePair(obp_interp_sm(1:144),     obp_ecco_sm);
@@ -183,9 +175,8 @@ CorrTable = table(VarName, r_Pearson, p_value, N_used, RMSD);
 disp('Correlation (r), p-values, N, and RMSD between pairs:')
 disp(CorrTable)
 
-%% --------------------------------------------------
 % PANEL (a): TOTAL
-% --------------------------------------------------
+
 ax1 = subplot(2,2,1); hold(ax1,'on'); box(ax1,'on'); grid(ax1,'on');
 
 % background: global mean TOTAL (GMSL) — same-length output, shifted
@@ -204,9 +195,8 @@ set(ax1,'FontSize',14,'TickDir','out','XTickLabel',[]);
 legend(ax1,[h_tot_obs h_tot_ecco], {'Observation Total','ECCO Total'}, ...
     'Location','north','Box','off','FontSize',14);
 
-%% --------------------------------------------------
 % PANEL (b): UPPER STERIC (0–2000 m)
-% --------------------------------------------------
+
 ax2 = subplot(2,2,2); hold(ax2,'on'); box(ax2,'on'); grid(ax2,'on');
 
 y_bgB = winAnomSmooth_keepLen(t_sio, y_sio, xlim_dt) + SHIFT.bgB;
@@ -234,9 +224,8 @@ legend(ax2,[h_ssl2k_ens h_ssl2k_ecco], ...
     {'Observation Upper-ocean Steric (ensemble)','ECCO Upper-ocean Steric'}, ...
     'Location','north','Box','off','FontSize',14);
 
-%% --------------------------------------------------
 % PANEL (c): DEEP STERIC (2000–6000 m)
-% --------------------------------------------------
+
 ax3 = subplot(2,2,3); hold(ax3,'on'); box(ax3,'on'); grid(ax3,'on');
 
 y_bgC = winAnomSmooth_keepLen(t_deep, y_deep, xlim_dt) + SHIFT.bgC;
@@ -256,9 +245,8 @@ legend(ax3,[h_rapid h_ssl2k6k], ...
     {'Observation Deep-ocean Steric (RAPIDeast)','ECCO Deep-ocean steric'}, ...
     'Location','north','Box','off','FontSize',14);
 
-%% --------------------------------------------------
 % PANEL (d): OBP
-% --------------------------------------------------
+
 ax4 = subplot(2,2,4); hold(ax4,'on'); box(ax4,'on'); grid(ax4,'on');
 
 y_bgD = winAnomSmooth_keepLen(t_mass, y_mass, xlim_dt) + SHIFT.bgD;
@@ -273,11 +261,9 @@ set(h_obp_raw,'HandleVisibility','off');
 
 h_obp_ecco = plot(ax4, tECCO_sub_dt, obp_ecco_sm,   'Color',col_obp, 'LineStyle','-.','LineWidth',2.2);
 
-
 h_diff_obs = plot(ax4, tObs_dt(1:144), Diff.OBS_TOTALssl2k, ...
-    'Color', col_resid, 'LineWidth', 2.6);   % slightly thicker helps
+    'Color', col_resid, 'LineWidth', 2.6);
 
-              
 xlim(ax4, xlim_dt); ylim(ax4, [-20 30]);
 xlabel(ax4,'Year');
 ylabel(ax4,'Ocean Bottom Pressure anomaly (mm)');
@@ -299,13 +285,12 @@ set([ax1 ax2 ax3 ax4], 'XLim', xlim_dt, 'XTick', xtk);
 set([ax1 ax2 ax3 ax4], 'XTickLabelMode','auto');
 xtickformat(ax1,'yyyy'); xtickformat(ax2,'yyyy'); xtickformat(ax3,'yyyy'); xtickformat(ax4,'yyyy');
 
-% If you still want NO x tick labels on the top row:
+% Omit tick labels on the top row
 set(ax1,'XTickLabel',[]);
 set(ax2,'XTickLabel',[]);
 
-%% --------------------------------------------------
 % Stats annotations (datetime positions)
-% --------------------------------------------------
+
 pStr_tot     = p_label(p_tot);
 pStr_ssl2k   = p_label(p_ssl2k);
 pStr_ssl2k6k = p_label(p_ssl2k6k);
@@ -324,8 +309,7 @@ text(ax4, datetime(2007,1,1), -12.0, mkStatStr(RMSD_obp,r_obp,pStr_obp), ...
 text(ax4, datetime(2007,1,1), -17.5, mkStatStr(RMSD_extra,r_extra,pStr_extra), ...
      'Color', col_resid, 'FontSize', 16);
 
-
-%% Layout positions (keep your manual layout)
+%% Panel positions
 set(ax1,'position',[0.07 0.53 0.41 0.44])
 set(ax2,'position',[0.58  0.53 0.41 0.44])
 set(ax3,'position',[0.07 0.05 0.41 0.44])
@@ -337,13 +321,13 @@ add_panel_label(ax2,'b');
 add_panel_label(ax3,'c');
 add_panel_label(ax4,'d');
 
-%% Save (recommended)
+%% Export Figure 4
 exportgraphics(gcf,'Figure4_SLcomponents_ObsVSECCO_NEA_v6.png','Resolution',1200);
 
-%% ===================== local functions =====================
+%% local functions
 
 function dt = toDT(ty)
-% decimal year -> datetime (approx; good enough for monthly plotting)
+% Decimal year to datetime for the monthly series
 ty = ty(:);
 dt = datetime(floor(ty),1,1) + days((ty-floor(ty))*365.25);
 end
@@ -380,7 +364,7 @@ function [r,p,N,rmsd] = statsPair(x,y)
 end
 
 function yout = winAnomSmooth_keepLen(tdt, y, xlim_dt)
-% Return SAME LENGTH as input:
+% Preserve input dimensions and missing values.
 % 1) remove mean over the plotting window (xlim_dt)
 % 2) smooth 12-month using movmean but preserve NaNs and original length
 

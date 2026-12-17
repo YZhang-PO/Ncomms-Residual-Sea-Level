@@ -1,19 +1,10 @@
-
+%% Figure 2. Site locations, time series and trends
 clc;clear;close all
 
 load('Figure2_3x3_7Locations_Components_20250219.mat')
 load('ArgoProfiles_7LOCATIONS.mat')
-% Figure 2 of residual paper
-% HOTS -158+360     22.75
-% BATS -64.17+360,  31.67
-% move1 -51.52+360, 15.45
-% move3 -60.51+360,16.34
-% west; web3: -76.50+360,26.50
-% mar-west: -50.57+360,24.52
-% east: -16.23+360,26.99
 load('ResidualTrendsWithErrors_20250219.mat')
 load('DeepStericSeaLevel_Trends_Error.mat','Trend_DSSL','Error_DSSL')
-
 
 load('FN_UniformGrid1x1_Residual_ARGOensemble_05_22.mat','TIME_ALL','TIME_ALL_nonan')
 
@@ -24,8 +15,6 @@ TREND(:,2)=Trend_DSSL;
 ERROR(:,1)=Errors_R_E;
 ERROR(:,2)=Error_DSSL;
 
-
-%%
 load('Z_SSL_MOVE1_rho.mat')
 load('Z_SSL_MOVE3_rho.mat')
 load('Z_SSL_RAPIDwest_rho.mat')
@@ -34,9 +23,6 @@ load('Z_SSL_RAPIDeast_rho.mat')
 load('Z_SSL_BATS_rho.mat')
 load('Z_SSL_HOTS_rho.mat')
 
-
-
-%%
 figure
 set(gcf,'Units','inches')
 set(gcf,'position',[0,0, 9 15])
@@ -64,53 +50,34 @@ m_grid('tickdir','out','linewi',1.5, ...
        'xtick',[-120 -60 0 60 120], ...
        'fontsize',12,'linestyle','none');
 
-%%
 m_plot(-158,22.75,'ks','MarkerSize',6,'MarkerFaceColor','k')
-% m_plot(-170,55,'Ms','MarkerSize',6,'MarkerFaceColor','M')
-% m_text(-170+3,55,'Hawaii Ocean Time-series (HOT)', 'Color','k', 'fontweight','bold','fontsize',12,'FontName', 'Times')
 
-%%
 m_plot(-64.17,31.67,'kd','MarkerSize',6,'MarkerFaceColor','k')
-% m_plot(-170,47.5,'Md','MarkerSize',6,'MarkerFaceColor','M')
-% m_text(-170+3,47.5,'Bermuda Atlantic Time-series Study (BATS)', 'Color','k', 'fontweight','bold','fontsize',12,'FontName', 'Times')
 
-
-%%
-%west; web3
+% RAPIDwest
 m_plot(-76.50,26.50,'k^','MarkerSize',6,'MarkerFaceColor','k')
-%east
+% RAPIDeast
 m_plot(-23.23,26.99,'k^','MarkerSize',6,'MarkerFaceColor','k')
-%mar-west
+% RAPIDmarwest
 m_plot(-50.57,24.52,'k^','MarkerSize',6,'MarkerFaceColor','k')
 
-
-% m_plot(-170,40,'g^','MarkerSize',6,'MarkerFaceColor','g')
-% m_text(-170+3,40,'RAPID-AMOC Transport Mooring Arrays', 'Color','k', 'fontweight','bold','fontsize',12,'FontName', 'Times')
-
-
-%%
-%move1
+% MOVE1
 m_plot(-51.52,15.45,'kv','MarkerSize',6,'MarkerFaceColor','k')
-%move3
+% MOVE3
 m_plot(-60.51,16.34,'kv','MarkerSize',6,'MarkerFaceColor','k')
-
-
-% m_plot(-170,5,'gv','MarkerSize',6,'MarkerFaceColor','g')
-% m_text(-170+3,5,'Meridional Overturning Variability Experiment (MOVE) Transport Mooring Arrays', 'Color','k', 'fontweight','bold','fontsize',12,'FontName', 'Times')
 
 % %%
 m_plot(-170,-25,'ks','MarkerSize',6,'MarkerFaceColor','k')
 m_text(-170+3,-25,'Hawaii Ocean Time-series (HOT)', 'Color','k', 'fontsize',12)
-% 
+
 m_plot(-170,-35,'kd','MarkerSize',6,'MarkerFaceColor','k')
 m_text(-170+3,-35,'Bermuda Atlantic Time-series Study (BATS)', 'Color','k','fontsize',12)
-% 
+
  m_plot(-170,-45,'k^','MarkerSize',6,'MarkerFaceColor','k')
  m_text(-170+3,-45,'RAPID/MOCHA/WBTS (RAPID) AMOC Transport Mooring Arrays', 'Color','k','fontsize',12)
-% 
+
  m_plot(-170,-55,'kv','MarkerSize',6,'MarkerFaceColor','k')
  m_text(-170+3,-55,'Meridional Overturning Variability Experiment (MOVE) Transport Mooring Arrays', 'Color','k','fontsize',12')
-% 
 
 % --- Common text style ---
 txtFS = 12;
@@ -125,7 +92,7 @@ m_text(-165, 29, 'HOT', 'FontName',txtFN,'FontSize',txtFS,'FontWeight','normal',
 m_text(-62,  36, 'BATS', 'FontName',txtFN,'FontSize',txtFS,'FontWeight','normal', ...
     'HorizontalAlignment','center','VerticalAlignment','bottom','Color','k');
 
-% ---- RAPID labels (red text + black arrow to marker) ----
+% RAPID labels and directional arrows
 % RAPIDwest
 label_arrow(-105, 33, -82.50, 27.50, 'RAPIDwest', 'k', txtFS, txtFN, arrLW, 'center','bottom', 0.8);
 
@@ -139,13 +106,9 @@ label_arrow(  10, 34, -16.23, 27.99, 'RAPIDeast', 'k', txtFS, txtFN, arrLW, 'cen
 label_arrow(-87,  0, -62.00, 16.00, 'MOVE3', 'k', txtFS, txtFN, arrLW, 'center','top', 0.8);
 label_arrow(-25,  -5, -49.52, 15.00, 'MOVE1', 'k', txtFS, txtFN, arrLW, 'center','top', 0.8);
 
-
-
-   
 % Subplot 1 (BATS)
 subp11=subplot(5,2,3);
 hold on; grid on; box on;
-%title('BATS Residual SSLa (mm)', 'fontsize',12)
 
 % Plot residuals for BATS
 yyaxis left
@@ -157,7 +120,6 @@ plot(TIME_ALL, movmean(Residual_JAMSTEC.BATS - nanmean(Residual_JAMSTEC.BATS), 1
 plot(TIME_ALL, movmean(Residual_SIO.BATS - nanmean(Residual_SIO.BATS), 12), '-', 'LineWidth', 1, 'Color', colors(6, :));
 plot(TIME_BATS, movmean(SSLa_BATS, 12), '-', 'LineWidth', 2, 'Color', colors(7, :));
 
-
 xlim([2005 2023])
 ylim([-60 60])
 yticks(-50:20:50)
@@ -166,16 +128,13 @@ xticks(2005:5:2022)
 xticklabels({});
 ax = gca;
 ax.YColor = 'k';
-% 
-% text(2005, 45,'(a)','fontsize',12,'fontweight','bold')
-% text(2007, 45,'BATS (2000-4250m)','fontsize',12,'fontweight','bold')
-title('BATS (2000–4250m)', 'FontSize', 12, 'FontWeight', 'normal' );
 
+title('BATS (2000–4250m)', 'FontSize', 12, 'FontWeight', 'normal' );
 
 % Right y-axis for Argo Profile Number
 yyaxis right
 bar(TIME_ALL, ArgoProfiles_7LOCATIONS(:, 1), 'FaceColor', [0.7 0.7 0.7], 'EdgeColor', 'none')
-%ylabel('Argo Profile Number', 'FontSize', 12)
+
 ylim([0 40])
 yticks(0:20:40)
 yticklabels({});
@@ -183,12 +142,10 @@ ax = gca;
 ax.YColor = 'k';
 % Legend
 set(gca,'fontsize',12);
-%%
 
 % Subplot 2 (HOT)
 subp12=subplot(5,2,4);
 hold on; grid on; box on;
-%title('HOT Residual SSLa (mm)', 'fontsize',12)
 
 yyaxis left
 plot(TIME_ALL, movmean(Residual_ensemble.HOT - nanmean(Residual_ensemble.HOT), 12), '-', 'LineWidth', 2, 'Color', colors(1, :));
@@ -203,15 +160,13 @@ xlim([2005 2023])
 ylim([-60 60])
 yticklabels({});
 yticks(-50:20:50)
-%ylabel('DSSLa (mm)', 'FontSize', 12)
+
 xticks(2005:5:2022)
 xticklabels({});
 
 ax = gca;
 ax.YColor = 'k';
 
-% text(2005, 45,'(b)','fontsize',12,'fontweight','bold')
-% text(2007, 45,'HOT (2000-4550m)','fontsize',12,'fontweight','bold')
 title('HOT (2000–4550m)', 'FontSize', 12, 'FontWeight', 'normal' );
 
 yyaxis right
@@ -222,11 +177,10 @@ yticks(0:20:40)
 ax = gca;
 ax.YColor = 'k';
 set(gca,'fontsize',12);
-%%
+
 % Subplot 3 (RAPIDwest)
 subp21=subplot(5,2,5);
 hold on; grid on; box on;
-%title('RAPIDwest Residual SSLa (mm)', 'fontsize',12)
 
 yyaxis left
 plot(TIME_ALL, movmean(Residual_ensemble.RAPIDwest - nanmean(Residual_ensemble.RAPIDwest), 12), '-', 'LineWidth', 2, 'Color', colors(1, :));
@@ -247,25 +201,21 @@ xticklabels({});
 ax = gca;
 ax.YColor = 'k';
 
-% text(2005, 45,'(c)','fontsize',12,'fontweight','bold')
-% text(2007, 45,'RAPIDwest (2000-4820m)','fontsize',12,'fontweight','bold')
 title('RAPIDwest (2000–4820m)', 'FontSize', 12, 'FontWeight', 'normal' );
-
 
 yyaxis right
 bar(TIME_ALL, ArgoProfiles_7LOCATIONS(:, 3), 'FaceColor', [0.7 0.7 0.7], 'EdgeColor', 'none')
-%ylabel('Argo Profile Number', 'FontSize', 12)
+
 ylim([0 40])
 yticks(0:20:40)
 yticklabels({});
 ax = gca;
 ax.YColor = 'k';
 set(gca,'fontsize',12);
-%%
+
 % Subplot 4 (RAPIDmarwest)
 subp22=subplot(5,2,6);
 hold on; grid on; box on;
-%title('RAPIDmarwest Residual SSLa (mm)', 'fontsize',12)
 
 yyaxis left
 plot(TIME_ALL, movmean(Residual_ensemble.RAPIDmarwest - nanmean(Residual_ensemble.RAPIDmarwest), 12), '-', 'LineWidth', 2, 'Color', colors(1, :));
@@ -287,8 +237,6 @@ xticklabels({});
 ax = gca;
 ax.YColor = 'k';
 
-% text(2005, 45,'(d)','fontsize',12,'fontweight','bold')
-% text(2007, 45,'RAPIDmarwest (2000-4820m)','fontsize',12,'fontweight','bold')
 title('RAPIDmarwest (2000–4820m)', 'FontSize', 12, 'FontWeight', 'normal' );
 
 yyaxis right
@@ -299,11 +247,10 @@ yticks(0:20:40)
 ax = gca;
 ax.YColor = 'k';
 set(gca,'fontsize',12);
-%%
+
 % Subplot 5 (RAPIDeast)
 subp31=subplot(5,2,7);
 hold on; grid on; box on;
-%title('RAPIDeast Residual SSLa (mm)', 'fontsize',12)
 
 yyaxis left
 plot(TIME_ALL, movmean(Residual_ensemble.RAPIDeast - nanmean(Residual_ensemble.RAPIDeast), 12), '-', 'LineWidth', 2, 'Color', colors(1, :));
@@ -324,25 +271,21 @@ xticklabels({});
 ax = gca;
 ax.YColor = 'k';
 
-% text(2005, 45,'(e)','fontsize',12,'fontweight','bold')
-% text(2007, 45,'RAPIDeast (2000-4820m)','fontsize',12,'fontweight','bold')
 title('RAPIDeast (2000-4820m)', 'FontSize', 12, 'FontWeight', 'normal' );
-
 
 yyaxis right
 bar(TIME_ALL, ArgoProfiles_7LOCATIONS(:, 5), 'FaceColor', [0.7 0.7 0.7], 'EdgeColor', 'none')
-%ylabel('Argo Profile Number', 'FontSize', 12)
+
 ylim([0 40])
 yticks(0:20:40)
 yticklabels({});
 ax = gca;
 ax.YColor = 'k';
 set(gca,'fontsize',12);
-%%
+
 % Subplot 6 (MOVE1)
 subp32=subplot(5,2,8);
 hold on; grid on; box on;
-%title('MOVE1 Residual SSLa (mm)', 'fontsize',12)
 
 yyaxis left
 plot(TIME_ALL, movmean(Residual_ensemble.MOVE1 - nanmean(Residual_ensemble.MOVE1), 12), '-', 'LineWidth', 2, 'Color', colors(1, :));
@@ -357,16 +300,13 @@ xlim([2005 2023])
 ylim([-60 60])
 yticks(-50:20:50)
 yticklabels({});
-%ylabel('SSLa (mm)', 'FontSize', 12)
+
 xticks(2005:5:2022)
 
 ax = gca;
 ax.YColor = 'k';
 
-% text(2005, 45,'(f)','fontsize',12,'fontweight','bold')
-% text(2007, 45,'MOVE1 (2000-4950m)','fontsize',12,'fontweight','bold')
 title('MOVE1 (2000-4950m)', 'FontSize', 12, 'FontWeight', 'normal' );
-
 
 yyaxis right
 bar(TIME_ALL, ArgoProfiles_7LOCATIONS(:, 6), 'FaceColor', [0.7 0.7 0.7], 'EdgeColor', 'none')
@@ -375,11 +315,10 @@ ylim([0 40])
 yticks(0:20:40)
 ax.YColor = 'k';
 set(gca,'fontsize',12);
-%%
+
 % Subplot 7 (MOVE3)
 subp41=subplot(5,2,9);
 hold on; grid on; box on;
-%title('MOVE3 Residual SSLa (mm)', 'fontsize',12)
 
 yyaxis left
 plot(TIME_ALL, movmean(Residual_ensemble.MOVE3 - nanmean(Residual_ensemble.MOVE3), 12), '-', 'LineWidth', 2, 'Color', colors(1, :));
@@ -398,14 +337,11 @@ xticks(2005:5:2022)
 ax = gca;
 ax.YColor = 'k';
 
-% text(2005, -30,'(g)','fontsize',12,'fontweight','bold')
-% text(2007, -30,'MOVE3 (2000-4950m)','fontsize',12,'fontweight','bold')
 title('MOVE3 (2000-4950m)', 'FontSize', 12, 'FontWeight', 'normal' );
-
 
 yyaxis right
 bar(TIME_ALL, ArgoProfiles_7LOCATIONS(:, 7), 'FaceColor', [0.7 0.7 0.7], 'EdgeColor', 'none')
-%ylabel('Argo Profile Number', 'FontSize', 12)
+
 ylim([0 40])
 yticks(0:20:40)
 yticklabels({});
@@ -414,28 +350,21 @@ ax.YColor = 'k';
 lgd=legend('Ensemble', 'BOA', 'IAP', 'GDCSM', 'JAMSTEC', 'SIO', 'Obs','Argo Profile #', 'Location', 'north', 'NumColumns', 8, 'Color', 'none');
 
 set(gca,'fontsize',12);
-%%
 
-
-
-%%
 subp42=subplot(5,2,10)
 
 grid on; box on;
 hb=barwitherr([Errors_R_E;Error_DSSL]',[Trends_R_E;Trend_DSSL]')
 hb(1).FaceColor = 'B';
-hb(1).FaceAlpha = 0.6;  % Set transparency to 0.6 for DSSL (adjust between 0 and 1)
+hb(1).FaceAlpha = 0.6;
 hb(2).FaceColor = 'k';
-hb(2).FaceAlpha = 0.6;  % Set transparency to 0.6 for DSSL (adjust between 0 and 1)
+hb(2).FaceAlpha = 0.6;
 
-
-% xlabel('longitude bands','FontName', 'Times','fontsize',15)
 title('Linear trend (mm/year)','fontsize',12, 'FontWeight', 'normal')
 ylim([-2.5,4.5])
 
 lgnd=legend( {'Ensemble', 'Observation'},'fontsize',12,'NumColumns', 2, 'Location', 'south')
 set(lgnd,'color','none');
-
 
 ax = subp42;
 ax.XTick = 1:7;
@@ -454,14 +383,8 @@ for k = 1:7
 end
 ax.Clipping = 'off';
 
-% text(0.7, 3,'(h)','FontSize',12,'fontweight','bold')
-
-
 set(gca,'fontsize',12)
 
-
-
-%%
 set(subp00,'position',[0.07 0.70 0.90 0.30])
 
 set(lgd,'position',[0.12 0.675 0.80 0.02])
@@ -479,18 +402,16 @@ set(subp32,'position',[0.54 0.21 0.39 0.12])
 set(subp41,'position',[0.08 0.045 0.39 0.12])
 set(subp42,'position',[0.54 0.045 0.39 0.12])
 
-%
-% --- panel labels (journal style) ---
-% ===================== Panel labels (two dx values) =====================
+% Panel labels
 labels = {'a','b','c','d','e','f','g','h','i'};
 
 axList = [subp00, subp11, subp12, subp21, subp22, subp31, subp32, subp41, subp42];
 
-% which panels are on the RIGHT column: c, e, g, i
+% Panels in the right column
 isRight = ismember(labels, {'c','e','g','i'});
 
 dxL = 0.06;   % left column offset
-dxR = 0.03;    % right column offset (your request)
+dxR = 0.03;    % Right column offset
 dy  = -0.00;
 w   = 0.03;
 h   = 0.03;
@@ -521,49 +442,13 @@ for k = 1:numel(axList)
         'VerticalAlignment','top', ...
         'Color','k');
 end
-% =======================================================================
 
-% =======================================================================
+exportgraphics(gcf,'Figure2_SSL_3x3Residual_refined_rho_202602.png','Resolution',900);
 
-% ======================================================================
+%% Summary statistics for the seven sites in panels b–h
 
-
-% % Set ylabel for all subplots on the left center margin
-% han1 = axes(gcf, 'visible', 'off'); % Create an invisible axis
-% han1.YLabel.Visible = 'on'; % Make ylabel visible
-% ylabel(han1, 'Deep Steric Sea Level anomaly (DSSLa) (mm)', 'fontsize',12, 'FontWeight', 'bold'); 
-% set(han1, 'Position', [0.05, 0.1, 0.01, 0.8]); % Adjust position for center alignment
-% 
-% % Set ylabel for all subplots on the right center margin
-% han2 = axes(gcf, 'visible', 'off'); % Create another invisible axis
-% han2.YLabel.Visible = 'on'; % Make ylabel visible
-% ylabel(han2, 'Argo Profile Number', 'fontsize',12, 'FontWeight', 'bold'); 
-% set(han2, 'Position', [1.02, 0.1, 0.01, 0.8]); % Adjust position for center alignment
-
-
-%saveas(gcf,'Figure2_SSL_3x3Residual_refined_rho_202602.png')
-
-exportgraphics(gcf,'Figure2_SSL_3x3Residual_refined_rho_202602.png','Resolution',900);   % try 600 or 1200
-
-
-%%
-%% ============================================================
-%  Table: Smoothed ensemble residual vs. observed DSSL (panel a–g)
-%
-%  For each site:
-%   - std(residual)           : std of 12-month–smoothed ensemble residual anomalies
-%   - std(obs)                : std of 12-month–smoothed observed DSSL
-%   - trend(residual) ± CI95  : from TREND / ERROR (already 95% CI)
-%   - trend(obs) ± CI95       : from TREND / ERROR (already 95% CI)
-%   - r, p-value              : correlation using smoothed series (NaNs skipped)
-%
-%  Residuals are defined exactly as in the figure panels:
-%     movmean(Residual_ensemble.site - nanmean(...), 12)
-%  Observations:
-%     movmean(SSLa_site(...), 12)
-% ============================================================
-
-% Panel order (a–g)
+% The two series are smoothed over 12 months with missing values omitted.
+% Site order in panels b–h
 locNames = {'BATS','HOT','RAPIDwest','RAPIDmarwest','RAPIDeast','MOVE1','MOVE3'};
 
 % Time and obs arrays in the same order
@@ -588,20 +473,20 @@ obsSSLa = {
 nLoc    = numel(locNames);
 Std_Ens = nan(nLoc,1);
 Std_Obs = nan(nLoc,1);
-RMSD    = nan(nLoc,1);          % not requested in the final table, but useful to keep
+RMSD    = nan(nLoc,1);          % Root mean square difference (mm)
 R       = nan(nLoc,1);
 P       = nan(nLoc,1);
 Npoints = nan(nLoc,1);
 
 for i = 1:nLoc
 
-    % ---------- Smoothed ensemble residual anomaly (as in panels) ----------
+    % Smoothed residual anomaly
     res_raw  = Residual_ensemble.(locNames{i})(:);            % on TIME_ALL
     res_anom = res_raw - nanmean(res_raw);                    % remove mean
     res_sm   = movmean(res_anom, 12, 'omitnan');              % 12-month running mean
     t_res    = TIME_ALL(:);
 
-    % ---------- Smoothed observed DSSL (as in panels) ----------
+    % Smoothed observed deep steric sea level
     t_obs      = obsTime{i}(:);
     y_obs_raw  = obsSSLa{i}(:);
     y_obs_sm   = movmean(y_obs_raw, 12, 'omitnan');           % same smoothing
@@ -623,7 +508,7 @@ for i = 1:nLoc
     Std_Ens(i) = std(x);              % mm
     Std_Obs(i) = std(y);              % mm
 
-    % ---------- RMSD (kept for reference, not in final table) ----------
+    % Root mean square difference
     RMSD(i) = sqrt(mean((x - y).^2));
 
     % ---------- Correlation and p-value ----------
@@ -632,17 +517,16 @@ for i = 1:nLoc
     P(i) = Pmat(1,2);
 end
 
-% ---------- Trends and 95% CI from panel (h) ----------
-% TREND(:,1) = Trends_R_E;   TREND(:,2) = Trend_DSSL;
-% ERROR(:,1) = Errors_R_E;   ERROR(:,2) = Error_DSSL;
-% ERROR already contains the 95% confidence interval half-width (mm/year).
+% Trends and interval widths for panel i
+
+% Interval levels depend on the source files.
 
 trendEns    = TREND(1:7,1);      % ensemble trends (mm/year)
 trendObs    = TREND(1:7,2);      % observed trends (mm/year)
-CI_Ens_95   = ERROR(1:7,1);      % 95% CI half-width (mm/year)
-CI_Obs_95   = ERROR(1:7,2);      % 95% CI half-width (mm/year)
+CI_Ens_95   = ERROR(1:7,1);      % Residual interval half-width (mm/year)
+CI_Obs_95   = ERROR(1:7,2);      % Observed interval half-width (mm/year)
 
-% ---------- Assemble table in the requested order ----------
+% Site summary table
 % std(residual); std(obs); trend(residual) ± CI; trend(obs) ± CI; r; p-value
 
 StatsTable = table( ...
@@ -662,11 +546,9 @@ StatsTable = table( ...
 
 disp(StatsTable)
 
-% Optional: save for manuscript
+% Optional CSV export
 %writetable(StatsTable, 'Table_Stats_Residual_vs_DSSL_smoothed_95CI_20251209.csv');
 
-
-% =================== end ===================
 function label_arrow(lonText, latText, lonPt, latPt, str, txtColor, fs, fn, lw, hAlign, vAlign, textLonOffset)
 % label_arrow: place text at lon/lat and draw a black arrow to a target point.
 % hAlign: 'left'|'center'|'right'
@@ -695,4 +577,3 @@ function label_arrow(lonText, latText, lonPt, latPt, str, txtColor, fs, fn, lw, 
     m_quiver(lon0, lat0, dx - textLonOffset, dy, 0, ...
         'Color','k','LineWidth',lw,'MaxHeadSize',0.4);
 end
-

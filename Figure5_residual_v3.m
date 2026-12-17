@@ -1,27 +1,24 @@
-%% Figure 5 (final manual-layout) — NO tiledlayout (so Position works)
-% Panel (a): yellow sides, blue only in-basin (below 0), white above 0
-%            only text: "Middle Atlantic Ridge" + continental slope arrows
-% Panel (b): West/East OBP + global mean ocean mass (JPL) thick grey background
-% Panel (c): Transport from (E–W) OBP + RAPID reference
-% Trend/CI: dof = (n-2)/9  (9-month smoothing)
+%% Figure 5. Bathymetry, ocean bottom pressure and transport at 26.5°N
+% Panel a shows the basin cross-section and continental slopes.
+% Panel b compares western and eastern ocean bottom pressure (OBP).
+% Panel c compares transport inferred from the OBP difference with RAPID.
+% The trend uncertainty calculation uses (n - 2)/9 degrees of freedom.
 
 clc; clear; close all;
 
-RECOMPUTE_TREND = true;   % <- set true whenever you want CI to update
+RECOMPUTE_TREND = true;   % Recalculate trends and confidence intervals
 
-%% ===================== Figure + MANUAL axes =====================
+%% Figure layout
 fig = figure;
 set(fig,'Units','inches','Position',[0,0, 12, 12],'Color','w');
 
-% --------- MANUAL LAYOUT (YOU EDIT THESE) ----------
+% Normalized axes positions
 ax1 = axes('Parent',fig,'Units','normalized','Position',[0.07 0.58 0.91 0.40]);  % (a)
 ax2 = axes('Parent',fig,'Units','normalized','Position',[0.07 0.05 0.41 0.44]);  % (b)
 ax3 = axes('Parent',fig,'Units','normalized','Position',[0.57 0.05 0.41 0.44]);  % (c)
-% --------------------------------------------------
 
-%% ========================================================================
 %% (a) Bathymetry
-%% ========================================================================
+
 axes(ax1); hold(ax1,'on'); box(ax1,'on'); grid(ax1,'on');
 set(ax1,'FontSize',14,'Layer','top');
 
@@ -65,7 +62,7 @@ else
     lonE0 = xL(2);
 end
 
-% -------- Fill below sea level (NO black 0 line) --------
+% Water and land below the zero-depth line
 % Left side (outside basin) — yellowish
 patch(ax1,[xL(1) lonW0 lonW0 xL(1)], [ybot ybot 0 0], ...
     bottomYellow,'EdgeColor','none','HandleVisibility','off');
@@ -91,20 +88,20 @@ if isfield(S,'seg_idx')
     end
 end
 
-% Only text label requested
-text(ax1, 315, -6100, 'Middle Atlantic Ridge', ...
+% Ridge label
+text(ax1, 315, -6100, 'Mid-Atlantic Ridge', ...
     'FontSize',16,'FontWeight','normal','HorizontalAlignment','center');
 
-% Big panel letter "a" (outside axes, like screenshot)
+% Panel label outside the axes
 annotation(fig,'textbox',[0.01 0.98 0.03 0.03],'String','a', ...
     'LineStyle','none','FontSize',18,'FontWeight','bold','Color','k');
 
 % --- continental slope arrows (annotation in normalized figure coords) ---
-% target points (EDIT if needed)
+% Arrow tips
 xW = 284.3; yW = -4800;
 xE = 345.0; yE = -3200;
 
-% tail points where label sits (EDIT if needed)
+% Arrow origins
 xWt = 291.0; yWt = -3800;
 xEt = 341.0; yEt = -1700;
 
@@ -112,18 +109,9 @@ xEt = 341.0; yEt = -1700;
 [xEn,yEn]   = ax2norm(ax1, xE,  yE);
 [xWtn,yWtn] = ax2norm(ax1, xWt, yWt);
 [xEtn,yEtn] = ax2norm(ax1, xEt, yEt);
-% 
-% annotation(fig,'textarrow',[xWtn xWn],[yWtn yWn], ...
-%     'String','continental slope','FontSize',13,'FontWeight','bold', ...
-%     'Color',[0.10 0.35 0.45],'LineWidth',2, 'TextRotation',90);
-% 
-% annotation(fig,'textarrow',[xEtn xEn],[yEtn yEn], ...
-%     'String','continental slope','FontSize',13,'FontWeight','bold', ...
-%     'Color',[0.10 0.35 0.45],'LineWidth',2, 'TextRotation',90);
 
-%% ========================================================================
 %% (b) OBP — West/East only + global mean mass background
-%% ========================================================================
+
 axes(ax2); hold(ax2,'on'); box(ax2,'on'); grid(ax2,'on');
 set(ax2,'FontSize',14,'Layer','top');
 
@@ -163,7 +151,6 @@ else
     [tE_slope,tE_CI95] = lintrend_ci(tP,yE);
 end
 
-
 [~, yW_fit] = fitLine_fromSlope(tP, yW, tW_slope);
 [~, yE_fit] = fitLine_fromSlope(tP, yE, tE_slope);
 plot(ax2, tP, yW_fit, 'k--', 'LineWidth',1.6, 'HandleVisibility','off');
@@ -180,9 +167,8 @@ legend(ax2,'Location','northwest');
 annotation(fig,'textbox',[0.01 0.505 0.03 0.03],'String','b', ...
     'LineStyle','none','FontSize',18,'FontWeight','bold','Color','k');
 
-%% ========================================================================
 %% (c) Transport — OBP-based (E–W) + RAPID reference
-%% ========================================================================
+
 axes(ax3); hold(ax3,'on'); box(ax3,'on'); grid(ax3,'on');
 set(ax3,'FontSize',14,'Layer','top');
 
@@ -229,21 +215,19 @@ legend(ax3,'Location','southwest');
 annotation(fig,'textbox',[0.525 0.505 0.03 0.03],'String','c', ...
     'LineStyle','none','FontSize',18,'FontWeight','bold','Color','k');
 
-%% ========================================================================
 %% Save
-%% ========================================================================
-% ---- WYSIWYG export: prevent weird cropping/packing ----
+
+% Preserve the layout during export
 set(fig,'InvertHardcopy','off');                 % keep colors as shown
 set(fig,'PaperPositionMode','auto');             % match on-screen layout
 drawnow;                                         % force layout update
-exportgraphics(fig,'Figure5_GRL_residual_manualLayout_v3.png', ...
+exportgraphics(fig,'Figure5_residual_manualLayout_v3.png', ...
     'Resolution',1200,'BackgroundColor','white');
 
-%% ========================================================================
 %% Helper functions
-%% ========================================================================
+
 function [slope, CI95] = lintrend_ci(t, y)
-    % Linear trend + 95% CI; dof=(n-2)/12 for 12-month smoothing
+    % Linear trend and 95% interval with degrees of freedom scaled by 1/9.
     t = t(:); y = y(:);
     if isdatetime(t), t = datetime_to_decyear(t); end
     ok = isfinite(t) & isfinite(y);
